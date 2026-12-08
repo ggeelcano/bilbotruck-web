@@ -1,0 +1,188 @@
+/* Bilbotruck · capa de efectos animados. Solo se carga en la copia «animada».
+   Todo cuelga de html.fx, que pone el <head> cuando el navegador no pide «menos movimiento».
+   Las apariciones usan translate / scale / rotate sueltos para no pisar los transform del diseño. */
+:root{--fx-e:cubic-bezier(.22,.7,.2,1);--fx-b:cubic-bezier(.34,1.45,.5,1)}
+
+/* cambio de página con fundido */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root){animation:fx-vt-out .22s ease both}
+::view-transition-new(root){animation:fx-vt-in .4s ease both}
+@keyframes fx-vt-out{to{opacity:0}}
+@keyframes fx-vt-in{from{opacity:0}}
+
+/* hasta que arranca fx.js no se enseña el contenido, así nada parpadea (si no arranca, el <head> quita .fx) */
+.fx main{transition:opacity .4s ease}
+.fx:not(.fx-on) main{opacity:0}
+
+/* ---------- cabecera ---------- */
+@media (min-width:901px){
+  .fx .rv-nav>ul>li>a{background:linear-gradient(var(--red),var(--red)) no-repeat 15px calc(100% - 3px)/0 2px;transition:background-size .35s var(--fx-e)}
+  .fx .rv-nav>ul>li>a:hover,.fx .rv-nav>ul>li>a[aria-current]{text-decoration:none;background-size:calc(100% - 30px) 2px}
+  .fx .has-sub:hover>.sub,.fx .has-sub:focus-within>.sub{animation:fx-drop .28s var(--fx-e)}
+}
+@media (min-width:901px) and (max-width:1240px){
+  .fx .rv-nav>ul>li>a{background-position:10px calc(100% - 3px)}
+  .fx .rv-nav>ul>li>a:hover,.fx .rv-nav>ul>li>a[aria-current]{background-size:calc(100% - 20px) 2px}
+}
+@media (max-width:900px){.fx .rv-nav.open{animation:fx-drop .28s var(--fx-e)}}
+@keyframes fx-drop{from{opacity:0;transform:translateY(-10px)}}
+/* línea roja de avance bajo la cabecera fija */
+.fx-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--red);transform-origin:0 50%;transform:scaleX(0);opacity:0;pointer-events:none;transition:opacity .3s}
+.rv-stuck .fx-prog{opacity:1}
+
+/* ---------- portada ---------- */
+/* la foto de cada diapositiva se va asentando despacio mientras está en pantalla */
+.fx .rv-bg{scale:1.12;transition:scale 0s .9s}
+.fx.fx-go .rv-slide.on .rv-bg{scale:1;transition:scale 8s cubic-bezier(.2,.5,.3,1)}
+/* el titular sube línea a línea desde detrás de una máscara; el resto entra detrás, escalonado */
+.fx .rv-h1:not(.fx-split){opacity:0}
+.fx-l{display:block;overflow:hidden;padding:.1em 0 .14em;margin:-.1em 0 -.14em}
+.fx-l>span{display:block}
+.fx .fx-l>span{translate:0 112%;transition:translate 0s .9s}
+.fx.fx-go .rv-slide.on .fx-l>span{translate:none;transition:translate 1s var(--fx-e) calc(.15s + var(--i,0)*.13s)}
+.fx .rv-slide .rv-sub,.fx .rv-slide .rv-txt,.fx .rv-slide .rv-btns{opacity:0;translate:0 26px;transition:opacity 0s .9s,translate 0s .9s}
+.fx.fx-go .rv-slide.on .rv-sub,.fx.fx-go .rv-slide.on .rv-txt,.fx.fx-go .rv-slide.on .rv-btns{opacity:1;translate:none}
+.fx.fx-go .rv-slide.on .rv-sub{transition:opacity .7s ease .5s,translate .9s var(--fx-e) .5s}
+.fx.fx-go .rv-slide.on .rv-txt{transition:opacity .7s ease .65s,translate .9s var(--fx-e) .65s}
+.fx.fx-go .rv-slide.on .rv-btns{transition:opacity .7s ease .8s,translate .9s var(--fx-e) .8s}
+/* franja «Concesionario oficial» y tarjeta de cita */
+.fx .rv-oficial{translate:-100% 0;transition:translate 1.1s var(--fx-e) .9s}
+.fx.fx-go .rv-oficial{translate:none}
+.fx .rv-cita{opacity:0;translate:70px 0;transition:opacity .7s ease 1.1s,translate 1s var(--fx-e) 1.1s}
+.fx.fx-go .rv-cita{opacity:1;translate:none}
+.fx .rv-arr{transition:background-color .2s,transform .3s var(--fx-e)}
+.fx .rv-arr svg.i{transition:transform .3s var(--fx-e)}
+/* el punto de la diapositiva activa se estira y se va llenando hasta el cambio */
+.fx .rv-dots button:not(.rv-pause){position:relative;overflow:hidden;border-radius:7px;transition:width .45s var(--fx-e)}
+.fx .rv-dots button[aria-current=true]{width:46px;background:transparent}
+.fx .rv-dots button[aria-current=true]::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:0 50%}
+.fx .rv-hero.fx-run .rv-dots button[aria-current=true]::after{animation:fx-fill 7s linear both}
+@keyframes fx-fill{from{transform:scaleX(0)}}
+
+/* ---------- botones y enlaces ---------- */
+.fx .rv-btn,.fx .btn{transition:background-color .2s,color .2s,transform .3s var(--fx-e),box-shadow .3s}
+.fx .rv-btn svg.i:not(.wa){transition:transform .3s var(--fx-e)}
+.fx .rv-btn:active,.fx .btn:active{transform:scale(.97)}
+.fx .rv-flinks a{display:inline-block;transition:transform .25s var(--fx-e),color .2s}
+.fx .rv-more svg.i{animation:fx-bob 1.9s ease-in-out infinite}
+@keyframes fx-bob{50%{transform:translateY(5px)}}
+@media (hover:hover){
+  .fx .rv-btn:hover,.fx .btn:hover{transform:translateY(-2px)}
+  .fx .rv-btn:hover svg.i:not(.wa){transform:translateX(4px)}
+  .fx .rv-btn-r:hover{box-shadow:0 10px 26px rgba(225,0,31,.36)}
+  .fx .rv-flinks a:hover{transform:translateX(5px)}
+  .fx .rv-next:hover svg.i{transform:translateX(3px)}
+  .fx .rv-prev:hover svg.i{transform:translateX(-3px)}
+}
+
+/* botón flotante de WhatsApp: entra con un salto y late de vez en cuando */
+.fx .rv-wa-float{scale:0;transition:scale .55s var(--fx-b) 1.5s,background-color .2s,transform .25s var(--fx-e)}
+.fx.fx-go .rv-wa-float{scale:1}
+.fx .rv-wa-float::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25d366;opacity:0;pointer-events:none;animation:fx-wa 4s ease-out 3.2s infinite}
+@keyframes fx-wa{0%{transform:scale(1);opacity:.75}55%,100%{transform:scale(1.75);opacity:0}}
+@media (hover:hover){.fx .rv-wa-float:hover{transform:scale(1.08)}}
+
+/* ---------- gama: tres fotos ---------- */
+.fx .rv-tile-b{transition:transform .5s var(--fx-e)}
+.fx .rv-tile-t{position:relative}
+.fx .rv-tile-t::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:3px;background:var(--red);scale:0 1;transform-origin:0 50%;transition:scale .45s var(--fx-e)}
+@media (hover:hover){
+  .fx .rv-tiles a:hover .rv-tile-b{transform:translateY(-10px)}
+  .fx .rv-tiles a:hover .rv-tile-t::after{scale:1 1}
+}
+@media (min-width:901px){
+  /* la foto se mueve un poco más despacio que la página */
+  .fx .rv-tiles .bg{top:-5%;bottom:auto;height:110%;translate:0 calc(var(--p,0)*4%)}
+}
+
+/* ---------- taller: el camión se dibuja y avanza con el scroll ---------- */
+@media (min-width:901px){
+  /* llega rodando hasta su sitio del diseño: 160 px de recorrido mientras la sección cruza la pantalla */
+  .fx .rv-truck-svg{translate:calc(var(--p,0)*-80px - 80px) 0}
+  .fx .fx-wheel{rotate:calc(var(--p,0)*-125deg)}
+}
+.fx .fx-wheel{stroke-width:3.5}
+.fx .rv-truck-svg .fx-dr{stroke-dasharray:1 2;stroke-dashoffset:1.05}
+.fx .rv-truck-svg.fx-in .fx-dr{stroke-dashoffset:0;transition:stroke-dashoffset 2.8s cubic-bezier(.5,0,.2,1) .15s}
+
+/* ---------- transformaciones ---------- */
+.fx .rv-carro-band{overflow:hidden}
+@media (min-width:901px){
+  .fx .rv-carro-band::before{top:-10%;bottom:-10%;background-size:auto 134%;translate:0 calc(var(--p,0)*8%)}
+}
+.fx .rv-card{transition:box-shadow .4s,transform .4s var(--fx-e)}
+@media (hover:hover){.fx .rv-card:hover{transform:translateY(-6px);box-shadow:0 22px 54px rgba(0,0,0,.2)}}
+
+/* ---------- vehículos de ocasión ---------- */
+.fx .rv-oca-go{transition:transform .4s var(--fx-e),background-color .2s}
+.fx .rv-oca-b{transition:transform .45s var(--fx-e)}
+@media (hover:hover){
+  .fx .rv-oca-row a:hover .rv-oca-go{transform:translateX(6px) scale(1.08)}
+  .fx .rv-oca-row a:hover .rv-oca-b{transform:translateY(-8px)}
+}
+
+/* ---------- opiniones: la nota cuenta y las estrellas saltan una a una ---------- */
+.fx-num{display:inline-block;text-align:right;white-space:nowrap}
+.fx .fx-stars .fx-s{display:inline-block;opacity:0;scale:.2;transition:opacity .3s ease,scale .5s var(--fx-b);transition-delay:calc(var(--i,0)*110ms + 250ms)}
+.fx .fx-stars.fx-in .fx-s{opacity:1;scale:1}
+
+/* ---------- entregas: las tres fotos ---------- */
+.rv-collage .c1{--r:-5deg}.rv-collage .c2{--r:4deg}.rv-collage .c3{--r:-3deg}
+.fx .rv-collage figure{transition:transform .5s var(--fx-e),box-shadow .4s}
+@media (hover:hover){.fx .rv-collage figure:hover{z-index:5;transform:scale(1.04);box-shadow:0 20px 46px rgba(0,0,0,.26)}}
+@media (min-width:901px){
+  .fx .rv-collage .c1{translate:0 calc(var(--p,0)*-30px)}
+  .fx .rv-collage .c2{translate:0 calc(var(--p,0)*22px)}
+  .fx .rv-collage .c3{translate:0 calc(var(--p,0)*-14px)}
+}
+
+/* ---------- páginas interiores ---------- */
+.fx .banda-t{opacity:0}
+.fx.fx-go .banda-t{opacity:1;animation:fx-rise .9s var(--fx-e) both}
+.fx .banda-t::after{transform-origin:0 50%}
+.fx.fx-go .banda-t::after{animation:fx-grow .8s var(--fx-e) .5s both}
+.fx.fx-go .banda{animation:fx-pan 2.6s var(--fx-e) both}
+@keyframes fx-rise{from{opacity:0;translate:0 28px}}
+@keyframes fx-grow{from{transform:scaleX(0)}}
+@keyframes fx-pan{from{background-position:50% 72%}}
+/* fichas del listado: entran en cascada cada vez que se pintan (al filtrar o pasar de página) */
+.fx .cards .card{animation:fx-rise .6s var(--fx-e) calc(var(--n,0)*55ms) both}
+.fx .cards .card:nth-child(2){--n:1}.fx .cards .card:nth-child(3){--n:2}.fx .cards .card:nth-child(4){--n:3}
+.fx .cards .card:nth-child(5){--n:4}.fx .cards .card:nth-child(6){--n:5}.fx .cards .card:nth-child(7){--n:6}
+.fx .cards .card:nth-child(8){--n:7}.fx .cards .card:nth-child(9){--n:8}.fx .cards .card:nth-child(10){--n:9}
+.fx .cards .card:nth-child(11){--n:10}.fx .cards .card:nth-child(n+12){--n:11}
+.fx .card>a{transition:transform .35s var(--fx-e)}
+.fx .c-img img{transition:transform .6s var(--fx-e)}
+@media (hover:hover){
+  .fx .card>a:hover{transform:translateY(-6px)}
+  .fx .card>a:hover .c-img img{transform:scale(1.07)}
+}
+.fx .f-top{animation:fx-rise .7s var(--fx-e) both}
+.fx .gmods a,.fx .gmods span{transition:border-color .2s,color .2s,transform .25s var(--fx-e)}
+@media (hover:hover){.fx .gmods a:hover{transform:translateY(-2px)}}
+
+/* ---------- aparición al llegar con el scroll (fx.js pone la clase y la quita al terminar) ---------- */
+.fx .fx-up,.fx .fx-left,.fx .fx-fade,.fx .fx-pop{opacity:0;transition:opacity .7s ease var(--d,0ms),translate .9s var(--fx-e) var(--d,0ms),scale .6s var(--fx-b) var(--d,0ms)}
+.fx .fx-up{translate:0 34px}
+.fx .fx-left{translate:-36px 0}
+.fx .fx-pop{scale:.4}
+.fx .fx-up.fx-in,.fx .fx-left.fx-in,.fx .fx-fade.fx-in,.fx .fx-pop.fx-in{opacity:1;translate:none;scale:none}
+/* fotos que se descubren como una persiana */
+.rv-redcard,.rv-pic-a,.rv-pic-b{--fx-rad:22px}
+.fx .fx-clip,.fx .fx-clip-l,.fx .fx-clip-b{transition:clip-path 1.1s var(--fx-e) var(--d,0ms)}
+.fx .fx-clip{clip-path:inset(0 0 100% 0 round var(--fx-rad,0px))}
+.fx .fx-clip-l{clip-path:inset(0 100% 0 0 round var(--fx-rad,0px))}
+.fx .fx-clip-b{clip-path:inset(100% 0 0 0 round var(--fx-rad,0px))}
+@media (max-width:900px){.fx .fx-clip-b{clip-path:inset(0 0 100% 0 round var(--fx-rad,0px))}}
+.fx .fx-clip.fx-in,.fx .fx-clip-l.fx-in,.fx .fx-clip-b.fx-in{clip-path:inset(0 0 0 0 round var(--fx-rad,0px))}
+.fx :is(.fx-clip,.fx-clip-l,.fx-clip-b) a>img{scale:1.16;transition:scale 1.5s var(--fx-e) var(--d,0ms)}
+.fx :is(.fx-clip,.fx-clip-l,.fx-clip-b).fx-in a>img{scale:1}
+/* fotos del collage: caen giradas y se colocan */
+.fx .fx-photo{opacity:0;transform:translateY(46px) rotate(var(--r,-4deg)) scale(.92);transition:opacity .7s ease var(--d,0ms),transform 1.1s var(--fx-e) var(--d,0ms)}
+.fx .fx-photo.fx-in{opacity:1;transform:none}
+/* la raya roja de los títulos crece de izquierda a derecha */
+.fx .fx-slash{scale:0 1;transform-origin:0 50%;transition:scale .8s var(--fx-e) var(--d,0ms)}
+.fx .fx-slash.fx-in{scale:1 1}
+/* iconos de línea: se dibujan */
+.fx .fx-draw>*{stroke-dasharray:1 2;stroke-dashoffset:1.05;transition:stroke-dashoffset 1.3s ease var(--d,0ms)}
+.fx .fx-draw.fx-in>*{stroke-dashoffset:0}
